@@ -1,7 +1,7 @@
 # Criterio Formal de Comparación: Modelo Base vs. Modelo Ajustado (Ruta 1)
 
 > **Declaración previa a la medición:** Este documento se redacta y se versiona en Git **antes** de construir el dataset de entrenamiento, entrenar el adaptador QLoRA o ejecutar cualquier comparación entre modelos.
-> - **Commit de declaración inicial:** *(se registrará inmediatamente tras el commit dedicado de Fase 1)*
+> - **Commit de declaración inicial:** `2aa3723` (2026-11-29, anterior a la construcción del corpus, dataset y entrenamiento)
 
 ---
 
