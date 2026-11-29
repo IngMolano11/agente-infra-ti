@@ -457,8 +457,34 @@ def _parse_markdown(spec: CorpusSourceSpec, root: Path, max_chars: int, overlap:
 
 def _parse_rfc(spec: CorpusSourceSpec, root: Path, max_chars: int, overlap: int) -> list[DocumentChunk]:
     content = (root / spec.path).read_text(encoding="utf-8", errors="replace")
-    raw_pages = content.split("\x0c")
     chunks: list[DocumentChunk] = []
+
+    if "\x0c" not in content:
+        # RFC moderno en formato XML2RFC v3 (sin saltos \x0c): dividir por encabezados numerados
+        parts = re.split(r"(?m)^(?=\d+(?:\.\d+)*\.\s+[A-Z])", content)
+        for part in parts:
+            cleaned = _clean_text(part)
+            if len(cleaned) < 120 or cleaned.count("....") >= 5:
+                continue
+            first_line = cleaned.splitlines()[0].strip()
+            sec_match = re.match(r"^(\d+(?:\.\d+)*)\.?\s+(.+)", first_line)
+            if sec_match:
+                sec_num = sec_match.group(1)
+                section = first_line[:90]
+                page_label: int | str = f"Sec. {sec_num}"
+            else:
+                section = "Abstract / Introduction"
+                page_label = "Sec. 0"
+            if any(
+                skip in section.lower()
+                for skip in ("table of contents", "acknowledgements", "references", "authors")
+            ):
+                continue
+            for idx, piece in enumerate(_split_with_overlap(cleaned, max_chars, overlap)):
+                chunks.append(_make_chunk(spec, section, page_label, idx, piece))
+        return chunks
+
+    raw_pages = content.split("\x0c")
     current_section = "Abstract / Introduction"
     for page_num, raw_page in enumerate(raw_pages, start=1):
         # Elimina pie/cabecera estándar de RFC ([Page N])
@@ -470,8 +496,6 @@ def _parse_rfc(spec: CorpusSourceSpec, root: Path, max_chars: int, overlap: int)
         cleaned = _clean_text("\n".join(lines))
         if len(cleaned) < 120 or cleaned.count("....") >= 5:
             continue
-        # Detener antes de apéndices largos o listas de autores/referencias normativas masivas si se desea,
-        # pero mantenemos contenido técnico útil.
         m = _RFC_HEADING_RE.search(cleaned)
         if m:
             current_section = m.group(1).strip()

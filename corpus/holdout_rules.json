@@ -1,0 +1,33 @@
+{
+  "reserved_doc_pages": {
+    "curso-unidad1-sd": [18, 25],
+    "curso-disp-obs-finops": [4, 14, 20, 25],
+    "curso-doc-infra": [19],
+    "curso-seguridad-it": [6, 9, 14, 15, 19, 20],
+    "curso-diag-cap-dec": [1],
+    "curso-diag-topo2": [1],
+    "nist-sp-800-145": [6, 7],
+    "nist-sp-800-207": [16],
+    "nist-sp-800-190": [22],
+    "nist-sp-800-34r1": [20],
+    "nist-csf-2-0": [10],
+    "raft-usenix-2014": [5],
+    "rfc-8446-tls13": [10],
+    "rfc-9114-http3": ["Sec. 2", "Sec. 3.1"],
+    "rfc-4632-cidr": [4],
+    "rfc-3021-slash31": [2],
+    "incibe-continuidad": [5]
+  },
+  "reserved_calc_tokens": [
+    "172.24.48.130/26",
+    "172.24.48.128/26",
+    "10.77.12.0/23",
+    "198.51.100.64/28",
+    "192.168.88.0/33",
+    "99.97%",
+    "99,97%",
+    "98.5%",
+    "98,5%",
+    "108%"
+  ]
+}
