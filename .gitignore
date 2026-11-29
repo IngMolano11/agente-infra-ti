@@ -1,0 +1,38 @@
+# Secretos y entorno local
+.env
+.env.*
+!.env.example
+
+# Entornos virtuales y cachés Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# Modelos pesados (pesos GGUF / safetensors se transfieren fuera de Git)
+models/*.gguf
+models/*.bin
+models/*.safetensors
+models/*.pt
+
+# Datos de contenedores locales y trazas runtime
+qdrant_data/
+ollama_data/
+traces/*.jsonl
+*.log
+
+# Archivos de planificación local y carpeta cruda original (los curados van en corpus/raw/curso/)
+PLAN_MAESTRO_RETO_RUTA1.md
+Data Set Extraido/
+
+# Archivos del sistema operativo e IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
