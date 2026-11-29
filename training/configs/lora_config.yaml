@@ -1,0 +1,39 @@
+# Configuración reproducible de Fine-Tuning QLoRA (Ruta 1)
+base_model: "unsloth/Qwen2.5-3B-Instruct-bnb-4bit"
+base_model_hf_canonical: "Qwen/Qwen2.5-3B-Instruct"
+license: "Apache-2.0"
+seed: 42
+max_seq_length: 2048
+load_in_4bit: true
+
+lora:
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.0
+  bias: "none"
+  target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+    - "gate_proj"
+    - "up_proj"
+    - "down_proj"
+
+training:
+  num_train_epochs: 3
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 4
+  learning_rate: 2.0e-4
+  lr_scheduler_type: "cosine"
+  warmup_ratio: 0.05
+  weight_decay: 0.01
+  optim: "adamw_8bit"
+  train_on_responses_only: true
+  instruction_part: "<|im_start|>user\n"
+  response_part: "<|im_start|>assistant\n"
+
+export:
+  quantization_method: "q4_k_m"
+  output_finetuned_gguf: "qwen2.5-3b-infra-ft-q4_k_m.gguf"
+  output_base_gguf: "qwen2.5-3b-base-q4_k_m.gguf"
