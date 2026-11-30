@@ -141,7 +141,7 @@ class QueryRouter:
             input=prompt,
             system_instruction=sys_inst,
             store=False,
-            generation_config={"temperature": 0.0},
+            generation_config={"temperature": 0.0, "thinking_level": "minimal"},
             response_format={
                 "type": "text",
                 "mime_type": "application/json",

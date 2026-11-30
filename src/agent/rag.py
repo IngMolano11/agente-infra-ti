@@ -295,7 +295,7 @@ class GeminiEmbedder:
 
     def _embed_batch(self, texts: list[str], task_type: str) -> list[list[float]]:
         last_exc: Exception | None = None
-        for attempt in range(4):
+        for attempt in range(6):
             try:
                 response = self._client.models.embed_content(
                     model=self._model,
@@ -308,7 +308,17 @@ class GeminiEmbedder:
                 return [_l2_normalize(list(emb.values)) for emb in response.embeddings]
             except Exception as exc:  # noqa: BLE001
                 last_exc = exc
-                time.sleep(1.5 * (2**attempt))
+                msg = str(exc)
+                if "429" in msg or "RESOURCE_EXHAUSTED" in msg:
+                    m = re.search(r"retry in (\d+(?:\.\d+)?)s", msg, re.IGNORECASE)
+                    wait_s = (float(m.group(1)) + 3.0) if m else 35.0
+                    print(
+                        f"[RATE-LIMIT] Gemini Embeddings 429; esperando {wait_s:.1f}s antes de reintentar...",
+                        flush=True,
+                    )
+                    time.sleep(wait_s)
+                else:
+                    time.sleep(1.5 * (2**attempt))
         raise RuntimeError(f"Error persistente al generar embeddings con Gemini: {last_exc}")
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:

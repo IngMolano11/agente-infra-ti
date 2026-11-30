@@ -23,7 +23,7 @@ class Settings(BaseSettings):
 
     # Google Gemini API (router JSON estructurado + embeddings RAG)
     gemini_api_key: str = Field(default="", alias="GEMINI_API_KEY")
-    gemini_router_model: str = Field(default="gemini-4-hydrogen", alias="GEMINI_ROUTER_MODEL")
+    gemini_router_model: str = Field(default="gemini-3.5-flash-lite", alias="GEMINI_ROUTER_MODEL")
     gemini_embedding_model: str = Field(
         default="gemini-embedding-001", alias="GEMINI_EMBEDDING_MODEL"
     )

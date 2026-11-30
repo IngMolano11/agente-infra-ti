@@ -8,7 +8,7 @@ from agent.schemas import QueryClass, RagChunk, RouteDecision
 
 def test_settings_defaults() -> None:
     cfg = Settings(_env_file=None)
-    assert cfg.gemini_router_model == "gemini-4-hydrogen"
+    assert cfg.gemini_router_model == "gemini-3.5-flash-lite"
     assert cfg.gemini_embedding_model == "gemini-embedding-001"
     assert cfg.rag_top_k == 5
     assert cfg.generator_provider == "ollama"

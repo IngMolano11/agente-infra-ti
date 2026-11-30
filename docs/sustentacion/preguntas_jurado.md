@@ -5,7 +5,7 @@
 1. **¿Por qué no usaste `AgentExecutor` ni `create_react_agent`?**  
    Porque el reto exige escribir y explicar línea por línea el ciclo de decisión. En `src/agent/decision.py` cada rama (`CONCEPTUAL`, `CALCULO`, `MIXTA`, `DIRECTA`, `FUERA_DE_ALCANCE`) es explícita, auditable, medible en latencia y verificable con `pytest`.
 2. **¿Por qué usas dos modelos (Gemini para el router y Qwen2.5-3B para responder)?**  
-   La Ruta 1 permite API para clasificación/decisión y exige el modelo ajustado para redactar la respuesta final. Usar `gemini-4-hydrogen` con JSON Schema garantiza enrutamiento rápido (<1 s) y estructurado sin consumir RAM adicional en el VPS.
+   La Ruta 1 permite API para clasificación/decisión y exige el modelo ajustado para redactar la respuesta final. Usar `gemini-3.5-flash-lite` (`thinking_level="minimal"`) con JSON Schema garantiza enrutamiento rápido (~0.84 s) y estructurado sin consumir RAM adicional en el VPS.
 3. **¿Cómo evitas que una pregunta teórica con "99.9%" o "/31" dispare falsamente la herramienta?**  
    Las expresiones regulares en `extract_hints()` solo aportan pistas informativas; la decisión la toma el clasificador semántico con instrucciones explícitas que distinguen teoría de solicitud de cálculo.
 4. **¿Qué sucede si Gemini devuelve JSON inválido o una confianza menor a 0.65?**  

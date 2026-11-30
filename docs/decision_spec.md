@@ -23,7 +23,7 @@ Este documento define el comportamiento del ciclo de decisión **antes de implem
    - **Atajo seguro de cortesía/ayuda:** saludos puros (`hola`, `buenos días`, `gracias`, `qué puedes hacer`) se clasifican como `DIRECTA` (`confidence=1.0`, `pre_rule="greeting_or_help"`) sin llamada externa.
    - **Detector de señales (`extract_hints`):** expresiones regulares explícitas detectan menciones de CIDR/IPv4 (`\d+\.\d+\.\d+\.\d+/\d+`, `VLSM`, `subred`, `máscara`) y señales de SLA/disponibilidad (`99\.\d+%`, `downtime`, `nueves`, `serie`, `paralelo`, `réplicas`). Estas pistas **no reemplazan** la clasificación semántica (una pregunta teórica puede mencionar "99.9%" sin pedir cálculo), pero se pasan al clasificador y quedan registradas en la traza.
 3. **Clasificación con Gemini (`router.py`):**
-   - Llama a `client.interactions.create(model="gemini-4-hydrogen", store=False, response_format=...)` con el esquema JSON de `RouteDecision`.
+   - Llama a `client.interactions.create(model="gemini-3.5-flash-lite", store=False, generation_config={"temperature": 0.0, "thinking_level": "minimal"}, response_format=...)` con el esquema JSON de `RouteDecision`.
    - **Política ante JSON inválido o baja confianza (`confidence < 0.65`):** reintenta **una sola vez** con instrucciones explícitas de desambiguación (temperatura `0.0`).
    - **Decisión por defecto documentada:** si el segundo intento vuelve a fallar o mantiene confianza `< 0.65`, aplica fallback conservador a `CONCEPTUAL` (`decision_action="fallback_rag_low_confidence"`) para intentar respaldar la respuesta con el corpus y, si el score RAG tampoco supera el umbral, informar honestamente la falta de evidencia.
 4. **Ejecución de la rama seleccionada:**

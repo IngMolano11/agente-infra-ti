@@ -17,7 +17,9 @@ import argparse
 import json
 import random
 import re
+import time
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
@@ -225,18 +227,25 @@ def _draft_with_gemini(
     instruction: str,
     schema_cls: type[BaseModel],
 ) -> Any:
-    interaction = client.interactions.create(
-        model=model,
-        input=instruction,
-        store=False,
-        generation_config={"temperature": 0.25},
-        response_format={
-            "type": "text",
-            "mime_type": "application/json",
-            "schema": schema_cls.model_json_schema(),
-        },
-    )
-    return schema_cls.model_validate_json(interaction.output_text)
+    last_exc: Exception | None = None
+    for attempt in range(4):
+        try:
+            interaction = client.interactions.create(
+                model=model,
+                input=instruction,
+                store=False,
+                generation_config={"temperature": 0.25, "thinking_level": "minimal"},
+                response_format={
+                    "type": "text",
+                    "mime_type": "application/json",
+                    "schema": schema_cls.model_json_schema(),
+                },
+            )
+            return schema_cls.model_validate_json(interaction.output_text)
+        except Exception as exc:  # noqa: BLE001
+            last_exc = exc
+            time.sleep(1.5 * (2**attempt))
+    raise RuntimeError(f"Error tras 4 intentos con Gemini: {last_exc}")
 
 
 def _format_calc_ok_answer(tool_res: ToolResult) -> str:
@@ -357,11 +366,8 @@ def main() -> int:
         if not added_any:
             break
 
-    conceptual_ok = 0
-    for ch in selected_chunks:
-        if conceptual_ok >= args.target_conceptual:
-            break
-        rag_ch = _chunk_to_rag_chunk(ch, score=round(rng.uniform(0.72, 0.94), 3))
+    def _gen_conceptual(ch: DocumentChunk, score: float) -> dict[str, Any] | None:
+        rag_ch = _chunk_to_rag_chunk(ch, score=score)
         allowed_cites = {rag_ch.citation_label}
         prompt = (
             f"A partir EXCLUSIVAMENTE del siguiente fragmento técnico del corpus, genera una pregunta "
@@ -372,37 +378,49 @@ def main() -> int:
         try:
             draft: DraftPair = _draft_with_gemini(client, settings.gemini_router_model, prompt, DraftPair)
         except Exception as exc:  # noqa: BLE001
-            print(f"[WARN] conceptual draft error: {exc}")
-            discarded += 1
-            continue
-
-        ok, reason = validate_example("CONCEPTUAL", draft.answer, allowed_cites, None)
+            print(f"[WARN] conceptual draft error: {exc}", flush=True)
+            return None
+        ok, _ = validate_example("CONCEPTUAL", draft.answer, allowed_cites, None)
         if not ok:
-            discarded += 1
-            continue
-
+            return None
         user_msg = build_generator_user_message(
             question=draft.question,
             route_class=QueryClass.CONCEPTUAL,
             rag_chunks=[rag_ch],
             rag_no_evidence=False,
         )
-        dataset.append(
-            {
-                "id": next_id("tr-con"),
-                "category": "CONCEPTUAL",
-                "question": draft.question,
-                "source_refs": [{"doc_id": ch.doc_id, "page": ch.page}],
-                "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_msg},
-                    {"role": "assistant", "content": draft.answer.strip()},
-                ],
-            }
-        )
-        conceptual_ok += 1
-        if conceptual_ok % 10 == 0:
-            print(f"  [CONCEPTUAL] {conceptual_ok}/{args.target_conceptual} válidos...")
+        return {
+            "category": "CONCEPTUAL",
+            "question": draft.question,
+            "source_refs": [{"doc_id": ch.doc_id, "page": ch.page}],
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_msg},
+                {"role": "assistant", "content": draft.answer.strip()},
+            ],
+        }
+
+    conceptual_ok = 0
+    print(f"Generando hasta {args.target_conceptual} ejemplos CONCEPTUALES en paralelo...", flush=True)
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        futs = [
+            pool.submit(_gen_conceptual, ch, round(rng.uniform(0.72, 0.94), 3))
+            for ch in selected_chunks
+        ]
+        for fut in as_completed(futs):
+            item = fut.result()
+            if item is None:
+                discarded += 1
+                continue
+            if conceptual_ok < args.target_conceptual:
+                item["id"] = next_id("tr-con")
+                dataset.append(item)
+                conceptual_ok += 1
+                if conceptual_ok % 10 == 0 or conceptual_ok == args.target_conceptual:
+                    print(
+                        f"  [CONCEPTUAL] {conceptual_ok}/{args.target_conceptual} válidos...",
+                        flush=True,
+                    )
 
     # 3. Ejemplos CALCULO_OK (34) y CALCULO_ERR (16) ejecutando herramientas REALES
     for tool_name, q, tool_args in CALC_OK_SCENARIOS:
@@ -459,12 +477,12 @@ def main() -> int:
     mixed_ok = 0
     mixed_pool = [c for c in safe_chunks if c not in selected_chunks[:args.target_conceptual]]
     rng.shuffle(mixed_pool)
-    for i, ch in enumerate(mixed_pool):
-        if mixed_ok >= args.target_mixed:
-            break
-        tool_name, calc_q, tool_args = CALC_OK_SCENARIOS[i % len(CALC_OK_SCENARIOS)]
+    mixed_candidates = mixed_pool[: args.target_mixed + 10]
+
+    def _gen_mixed(idx: int, ch: DocumentChunk, score: float) -> dict[str, Any] | None:
+        tool_name, calc_q, tool_args = CALC_OK_SCENARIOS[idx % len(CALC_OK_SCENARIOS)]
         res = TOOLS[tool_name].run(tool_args)
-        rag_ch = _chunk_to_rag_chunk(ch, score=round(rng.uniform(0.75, 0.93), 3))
+        rag_ch = _chunk_to_rag_chunk(ch, score=score)
         allowed_cites = {rag_ch.citation_label}
         prompt = (
             f"Crea una pregunta MIXTA en español que combine una explicación conceptual breve basada "
@@ -478,14 +496,11 @@ def main() -> int:
         try:
             draft = _draft_with_gemini(client, settings.gemini_router_model, prompt, DraftPair)
         except Exception as exc:  # noqa: BLE001
-            print(f"[WARN] mixed draft error: {exc}")
-            discarded += 1
-            continue
-
+            print(f"[WARN] mixed draft error: {exc}", flush=True)
+            return None
         ok, _ = validate_example("MIXTA", draft.answer, allowed_cites, res)
         if not ok:
-            discarded += 1
-            continue
+            return None
         user_msg = build_generator_user_message(
             question=draft.question,
             route_class=QueryClass.MIXTA,
@@ -493,20 +508,33 @@ def main() -> int:
             rag_no_evidence=False,
             tool_result=res,
         )
-        dataset.append(
-            {
-                "id": next_id("tr-mix"),
-                "category": "MIXTA",
-                "question": draft.question,
-                "source_refs": [{"doc_id": ch.doc_id, "page": ch.page}],
-                "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_msg},
-                    {"role": "assistant", "content": draft.answer.strip()},
-                ],
-            }
-        )
-        mixed_ok += 1
+        return {
+            "category": "MIXTA",
+            "question": draft.question,
+            "source_refs": [{"doc_id": ch.doc_id, "page": ch.page}],
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_msg},
+                {"role": "assistant", "content": draft.answer.strip()},
+            ],
+        }
+
+    print(f"Generando hasta {args.target_mixed} ejemplos MIXTOS en paralelo...", flush=True)
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        futs = [
+            pool.submit(_gen_mixed, i, ch, round(rng.uniform(0.75, 0.93), 3))
+            for i, ch in enumerate(mixed_candidates)
+        ]
+        for fut in as_completed(futs):
+            item = fut.result()
+            if item is None:
+                discarded += 1
+                continue
+            if mixed_ok < args.target_mixed:
+                item["id"] = next_id("tr-mix")
+                dataset.append(item)
+                mixed_ok += 1
+    print(f"  [MIXTA] {mixed_ok}/{args.target_mixed} válidos.", flush=True)
 
     # 5. Ejemplos SIN_EVIDENCIA (16)
     for q in NO_EVIDENCE_QUESTIONS:

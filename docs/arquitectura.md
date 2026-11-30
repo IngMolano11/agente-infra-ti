@@ -21,7 +21,7 @@ flowchart TD
     BOT --> DEC["decision.py: handle(question, history)"]
 
     DEC --> PRE["1. Pre-reglas deterministas (saludos, ayuda, pistas CIDR/SLA)"]
-    PRE --> RTR["2. router.py (Gemini API: gemini-4-hydrogen, JSON validado Pydantic)"]
+    PRE --> RTR["2. router.py (Gemini API: gemini-3.5-flash-lite, JSON validado Pydantic)"]
 
     RTR -->|"CONCEPTUAL"| RAG["3a. rag.py: embed (gemini-embedding-001) + Qdrant top-k y umbral"]
     RTR -->|"CALCULO"| TOOL["3b. tools/: availability.py o subnets.py (validación Pydantic)"]
@@ -83,7 +83,7 @@ En la Ruta 1 del enunciado se permite utilizar un modelo por API para la clasifi
 
 | Rol | Modelo / Motor | Ejecución | Justificación técnica |
 |---|---|---|---|
-| **Router (clasificación y extracción de argumentos JSON)** | `gemini-4-hydrogen` (`google-genai` Interactions API) | API externa (HTTPS) | Entrega salida JSON restringida por esquema Pydantic con latencia <1 s y alta precisión semántica, evitando cargar un segundo LLM en CPU. |
+| **Router (clasificación y extracción de argumentos JSON)** | `gemini-3.5-flash-lite` (`google-genai` Interactions API, `thinking_level="minimal"`) | API externa (HTTPS) | Entrega salida JSON restringida por esquema Pydantic en ~0.84 s (frente a >100 s de modelos con razonamiento profundo activo), evitando cargar un segundo LLM en CPU. |
 | **Embeddings para RAG y control de fuga** | `gemini-embedding-001` (768 dimensiones) | API externa (HTTPS) | Excelente desempeño multilingüe (español + inglés de estándares NIST/IETF) con **0 MB de RAM** en el VPS, eliminando PyTorch del contenedor. |
 | **Generador de respuesta final** | `Qwen/Qwen2.5-3B-Instruct` **ajustado con QLoRA** (`GGUF Q4_K_M`) | Local en VPS (Ollama CPU) | Pesos abiertos de 3B (dentro del rango 1B–4B), licencia Apache 2.0 y plantilla ChatML estable sin modo `<think>`. El fine-tuning incorpora la **forma** de la respuesta (formato, estructura, fidelidad a herramientas y citación), mientras el RAG aporta el contenido factual. |
 

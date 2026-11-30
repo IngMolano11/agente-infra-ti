@@ -9,7 +9,7 @@ flowchart TD
     U["Usuario en Telegram"] --> BOT["telegram_bot.py (long polling + typing c/4s)"]
     BOT --> DEC["decision.py: handle(question, history)"]
     DEC --> PRE["1. Pre-reglas deterministas"]
-    PRE --> RTR["2. router.py (Gemini: gemini-4-hydrogen JSON Schema)"]
+    PRE --> RTR["2. router.py (Gemini: gemini-3.5-flash-lite JSON Schema)"]
     RTR -->|"CONCEPTUAL"| RAG["3a. rag.py (gemini-embedding-001 + Qdrant)"]
     RTR -->|"CALCULO"| TOOL["3b. tools/ (availability.py | subnets.py)"]
     RTR -->|"MIXTA"| MIX["3c. RAG + Herramienta"]
@@ -24,7 +24,7 @@ flowchart TD
 
 | Rol | Modelo / Motor | Ubicación | Justificación |
 |---|---|---|---|
-| **Router (clasificación y argumentos JSON)** | `gemini-4-hydrogen` (`google-genai` Interactions API) | API externa | Permitido en Ruta 1; salida JSON Schema validada con Pydantic en <1 s sin cargar un segundo modelo en el VPS. |
+| **Router (clasificación y argumentos JSON)** | `gemini-3.5-flash-lite` (`google-genai` Interactions API) | API externa | Permitido en Ruta 1; salida JSON Schema validada con Pydantic en ~0.84 s (`thinking_level="minimal"`) sin cargar un segundo modelo en el VPS. |
 | **Embeddings RAG y auditoría de fuga** | `gemini-embedding-001` (768 dims, L2) | API externa | Multilingüe (corpus en español e inglés) con **0 MB de RAM** en el VPS (sin PyTorch). |
 | **Generador de respuesta final** | `Qwen/Qwen2.5-3B-Instruct` **ajustado con QLoRA** (`GGUF Q4_K_M`) | Local en VPS (Ollama CPU) | Pesos abiertos de 3B (rango 1B–4B, Apache 2.0). Aporta la **forma** aprendida (formato, estructura, uso fiel de herramientas y citación `[Documento, sec./p.]`), mientras el RAG aporta el contenido factual. |
 
