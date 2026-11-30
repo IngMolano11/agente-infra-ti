@@ -3,6 +3,8 @@ services:
     image: qdrant/qdrant:latest
     container_name: infra_qdrant
     restart: unless-stopped
+    ports:
+      - "127.0.0.1:6333:6333"
     volumes:
       - qdrant_storage:/qdrant/storage
     networks:
@@ -28,6 +30,8 @@ services:
     image: ollama/ollama:latest
     container_name: infra_ollama
     restart: unless-stopped
+    ports:
+      - "127.0.0.1:11434:11434"
     environment:
       # Mantener el modelo 3B cargado en RAM y evitar concurrencia excesiva en CPU
       - OLLAMA_KEEP_ALIVE=-1

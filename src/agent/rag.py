@@ -616,13 +616,14 @@ class RagEngine:
                 ),
             )
 
-    def ingest_chunks(self, chunks: list[DocumentChunk], batch_size: int = 64) -> int:
+    def ingest_chunks(self, chunks: list[DocumentChunk], batch_size: int = 50) -> int:
         """Inserta o actualiza fragmentos de forma idempotente (sin duplicados)."""
         if not chunks:
             return 0
         self.ensure_collection()
         total_upserted = 0
-        for i in range(0, len(chunks), batch_size):
+        total = len(chunks)
+        for i in range(0, total, batch_size):
             batch = chunks[i : i + batch_size]
             # Prefijar título y sección mejora notablemente el recall semántico
             texts_to_embed = [f"{c.title} | {c.section}\n{c.text}" for c in batch]
@@ -646,6 +647,11 @@ class RagEngine:
             ]
             self.client.upsert(collection_name=self.collection_name, points=points, wait=True)
             total_upserted += len(points)
+            if total > batch_size:
+                print(
+                    f"  [INGEST] {total_upserted}/{total} fragmentos indexados en Qdrant...",
+                    flush=True,
+                )
         return total_upserted
 
     def count_points(self) -> int:
