@@ -54,7 +54,7 @@ class Settings(BaseSettings):
 
     # RAG y lógica de decisión
     rag_top_k: int = Field(default=5, alias="RAG_TOP_K")
-    rag_score_threshold: float = Field(default=0.65, alias="RAG_SCORE_THRESHOLD")
+    rag_score_threshold: float = Field(default=0.68, alias="RAG_SCORE_THRESHOLD")
     router_confidence_threshold: float = Field(default=0.65, alias="ROUTER_CONFIDENCE_THRESHOLD")
 
     # Trazas y logging
