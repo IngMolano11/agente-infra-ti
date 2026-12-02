@@ -21,10 +21,13 @@ from agent.config import Settings, get_settings
 from agent.schemas import QueryClass, RouteDecision
 from agent.tools import describe_tools_for_router
 
-# Pre-regla determinista para saludos puros o solicitudes de ayuda muy cortas.
+# Pre-regla determinista para saludos puros o solicitudes breves de ayuda (incluye saludos compuestos).
 _GREETING_RE = re.compile(
-    r"^\s*[¿¡]*(hola+|buen[oa]s(\s+(d[ií]as|tardes|noches))?|hey|hi|saludos|"
-    r"gracias|muchas\s+gracias|qu[eé]\s+puedes\s+hacer|ayuda|help)\s*[!?.¿¡]*\s*$",
+    r"^\s*[¿¡]*(?:(?:hola+|buen[oa]s(?:\s+(?:d[ií]as|tardes|noches))?|hey|hi|saludos)"
+    r"(?:[\s,!?.¿¡]+(?:en\s+qu[eé]\s+me\s+puedes\s+ayudar|c[oó]mo\s+me\s+puedes\s+ayudar|"
+    r"qu[eé]\s+puedes\s+hacer|qu[eé]\s+funciones\s+tienes|ayuda|help))?|"
+    r"gracias|muchas\s+gracias|qu[eé]\s+puedes\s+hacer|en\s+qu[eé]\s+me\s+puedes\s+ayudar|"
+    r"c[oó]mo\s+me\s+puedes\s+ayudar|ayuda|help)\s*[!?.¿¡]*\s*$",
     re.IGNORECASE,
 )
 
@@ -55,6 +58,10 @@ Regla crítica para evitar falsos positivos de CALCULO:
 - Mencionar "99.9%", "SLA", "CIDR" o "/31" en una pregunta puramente teórica (p. ej. "¿Qué explica el RFC 3021 sobre prefijos /31?" o "¿Qué diferencia hay entre SLA y SLO?") es CONCEPTUAL, NO CALCULO.
 - Solo elige CALCULO o MIXTA si el usuario solicita explícitamente calcular, dividir, inspeccionar una red concreta o estimar downtime/disponibilidad/réplicas.
 - Si el usuario solicita un cálculo pero faltan datos obligatorios o el dato parece inválido (p. ej. "/33" o "105%"), clasifica igual como CALCULO y pasa los argumentos que haya dado para que la herramienta devuelva el error estructurado de validación.
+
+Regla crítica para evitar falsos positivos de FUERA_DE_ALCANCE:
+- FUERA_DE_ALCANCE aplica SOLO a temas claramente ajenos a tecnología e Infraestructura de TI (deportes, fútbol, cocina, farándula, historia general, medicina, turismo, etc.).
+- Si la pregunta menciona estándares (ISO, NIST, RFC, IEEE), servidores, redes, protocolos, nube, seguridad o sistemas distribuidos —aunque el estándar o la tecnología parezcan ficticios, desconocidos o ausentes del corpus— clasifícala SIEMPRE como CONCEPTUAL (nunca FUERA_DE_ALCANCE) para que el motor RAG verifique evidencia real en Qdrant y, si no supera el umbral, responda por la rama SIN_EVIDENCIA.
 
 {describe_tools_for_router()}
 """

@@ -107,9 +107,18 @@ def _build_test_orchestrator(
 def test_pre_rules_and_hints() -> None:
     assert detect_pre_rule("Hola!") is not None
     assert detect_pre_rule("¿Qué puedes hacer?") is not None
+    assert detect_pre_rule("Hola, ¿en qué me puedes ayudar?") is not None
+    assert detect_pre_rule("Hola, calcula el downtime de 99.9%") is None
     assert detect_pre_rule("Calcula la subred 192.168.1.0/24") is None
     assert "cidr_detected" in extract_hints("Analiza 10.0.0.0/24 y dime hosts útiles")
     assert "availability_pct_detected" in extract_hints("¿Cuánto downtime permite 99.95%?")
+
+
+def test_router_instruction_prevents_premature_out_of_scope_for_it_standards() -> None:
+    from agent.router import ROUTER_SYSTEM_INSTRUCTION
+
+    assert "falsos positivos de FUERA_DE_ALCANCE" in ROUTER_SYSTEM_INSTRUCTION
+    assert "SIN_EVIDENCIA" in ROUTER_SYSTEM_INSTRUCTION
 
 
 def test_branch_directa_uses_pre_rule_without_calling_router(tmp_path: Path) -> None:
