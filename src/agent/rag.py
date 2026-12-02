@@ -310,6 +310,10 @@ class GeminiEmbedder:
                 last_exc = exc
                 msg = str(exc)
                 if "429" in msg or "RESOURCE_EXHAUSTED" in msg:
+                    if "PerDay" in msg or "requests per day" in msg.lower():
+                        raise RuntimeError(
+                            f"Cuota diaria de Gemini Embeddings agotada (429 PerDay): {exc}"
+                        ) from exc
                     m = re.search(r"retry in (\d+(?:\.\d+)?)s", msg, re.IGNORECASE)
                     wait_s = (float(m.group(1)) + 3.0) if m else 35.0
                     print(
@@ -616,15 +620,34 @@ class RagEngine:
                 ),
             )
 
-    def ingest_chunks(self, chunks: list[DocumentChunk], batch_size: int = 50) -> int:
+    def ingest_chunks(
+        self,
+        chunks: list[DocumentChunk],
+        batch_size: int = 50,
+        skip_existing: bool = False,
+    ) -> int:
         """Inserta o actualiza fragmentos de forma idempotente (sin duplicados)."""
         if not chunks:
             return 0
         self.ensure_collection()
         total_upserted = 0
+        total_skipped = 0
         total = len(chunks)
         for i in range(0, total, batch_size):
             batch = chunks[i : i + batch_size]
+            if skip_existing:
+                existing = self.client.retrieve(
+                    collection_name=self.collection_name,
+                    ids=[c.chunk_id for c in batch],
+                    with_payload=False,
+                    with_vectors=False,
+                )
+                existing_ids = {str(pt.id) for pt in existing}
+                pending = [c for c in batch if c.chunk_id not in existing_ids]
+                total_skipped += len(batch) - len(pending)
+                if not pending:
+                    continue
+                batch = pending
             # Prefijar título y sección mejora notablemente el recall semántico
             texts_to_embed = [f"{c.title} | {c.section}\n{c.text}" for c in batch]
             vectors = self.embedder.embed_documents(texts_to_embed)
@@ -649,7 +672,8 @@ class RagEngine:
             total_upserted += len(points)
             if total > batch_size:
                 print(
-                    f"  [INGEST] {total_upserted}/{total} fragmentos indexados en Qdrant...",
+                    f"  [INGEST] {total_skipped + total_upserted}/{total} fragmentos procesados "
+                    f"(nuevos={total_upserted}, omitidos={total_skipped})...",
                     flush=True,
                 )
         return total_upserted

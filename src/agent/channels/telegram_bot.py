@@ -228,6 +228,9 @@ def main() -> None:
         format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
         level=logging.INFO,
     )
+    # Evitar que httpx/httpcore impriman la URL con el token del bot en los logs de Docker.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("httpcore").setLevel(logging.WARNING)
     settings = get_settings()
     orchestrator = AgentOrchestrator(settings=settings)
     bot = TelegramAgentBot(orchestrator=orchestrator, settings=settings)

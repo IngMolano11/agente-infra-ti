@@ -91,6 +91,10 @@ def test_idempotent_ingestion_and_citation_retrieval() -> None:
     assert engine.ingest_chunks(sample_chunks) == 2
     assert engine.count_points() == 2
 
+    # Ingesta reanudable (skip_existing=True): omite IDs ya presentes sin re-embedder
+    assert engine.ingest_chunks(sample_chunks, skip_existing=True) == 0
+    assert engine.count_points() == 2
+
     # Recuperación de una consulta conocida
     relevant, raw = engine.retrieve("Teorema CAP partición Consistencia CP", k=2, score_threshold=0.2)
     assert len(relevant) >= 1

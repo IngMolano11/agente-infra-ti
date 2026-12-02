@@ -30,6 +30,11 @@ def main() -> int:
         help="Ejecuta una consulta de verificación tras la ingesta.",
     )
     parser.add_argument("--k", type=int, default=5, help="Top-k para consulta de prueba.")
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Re-calcula embeddings de todos los fragmentos incluso si ya existen en Qdrant.",
+    )
     args = parser.parse_args()
 
     chunks = extract_corpus_chunks(root=Path.cwd())
@@ -44,7 +49,7 @@ def main() -> int:
 
     settings = get_settings()
     engine = RagEngine(settings=settings)
-    upserted = engine.ingest_chunks(chunks)
+    upserted = engine.ingest_chunks(chunks, skip_existing=not args.force)
     total_in_db = engine.count_points()
     print(f"\nIngesta completada: {upserted} fragmentos enviados | Total en Qdrant: {total_in_db}")
 
