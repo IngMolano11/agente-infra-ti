@@ -1,0 +1,5 @@
+{
+  "qwen2.5-3b-infra-ft-q4_k_m.gguf": "79008eb68cae1ef3aa66635dacdd0746095a57216a84330e4772d1e17acd9128",
+  "qwen2.5-3b-base-q4_k_m.gguf": "626b4a6678b86442240e33df819e00132d3ba7dddfe1cdc4fbb18e0a9615c62d",
+  "adapter_model.safetensors": "0be2f1b3756de65d813c86d7610e17485c7943864e24aa04b103d36b97d384b4"
+}

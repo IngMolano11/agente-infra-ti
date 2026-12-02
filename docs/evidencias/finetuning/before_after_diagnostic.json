@@ -1,0 +1,14 @@
+{
+  "prompts": [
+    "[CLASE_CONSULTA: CONCEPTUAL]\n\n[SIN_EVIDENCIA_EN_CORPUS]\n...",
+    "[CLASE_CONSULTA: CALCULO]\n\n[RESULTADO_HERRAMIENTA]\n```json\n{\"ok\": false, \"tool_...}\n```..."
+  ],
+  "before": [
+    "**Respuesta:**\nSugerencia: No se encontraron suficientes fragmentos en el corpus para proporcionar una explicación conceptual detallada sobre el tema solicitado.\n\n**Fuentes citadas:**\n- [Documento1, sección 3.2, p. 45]\n- [Documento2, sección 5.1, p. 78]",
+    "**No se pudo completar el cálculo:** (Herramienta: No especificada, Motivo: Falta de detalles en la consulta)\n\n**Dato requerido:** Para poder realizar el cálculo, es necesario proporcionar más detalles sobre la herramienta utilizada y los parámetros específicos solicitados.\n\n**Fuentes citadas:** [RESULTADO_HERRAMIENTA]"
+  ],
+  "after": [
+    "**Respuesta:**\nNo encontré información suficiente sobre este tema en el corpus verificado de la asignatura.\n\n**Sugerencia:**\nPuedes reformular tu pregunta sobre los temas cubiertos en el curso (sistemas distribuidos, Teorema CAP, Raft, disponibilidad/SLA, balanceo, observabilidad, FinOps, redes IPv4/TLS/HTTP3, contenedores, Zero Trust, IAM o continuidad de negocio).",
+    "**No se pudo completar el cálculo:**\n- **Herramienta:** Herramienta de disponibilidad/SLA (no especificado en el mensaje).\n- **Motivo:** Falta de parámetros necesarios para calcular la disponibilidad/SLA.\n\n**Dato requerido:**\nPor favor proporciona los parámetros necesarios (por ejemplo, tiempo de inactividad permitido, número de réplicas, balanceadores, observadores, observados, observables, observados observables, observados observables observados observables, observados observables observados observables observados observables observados observables observados observables observados observables observados observables observados observables observados observables observados observables observados observables observados observables observados observables observados observables observados observables observados observables observados observables observados observables observados observables observados observables observados observables observados observables observados observables observados observables observados observables observ"
+  ]
+}
