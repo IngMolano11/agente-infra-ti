@@ -725,7 +725,7 @@ class RagEngine:
         return relevant, raw_chunks
 
 
-def format_context(chunks: list[RagChunk], max_total_chars: int = 8500) -> str:
+def format_context(chunks: list[RagChunk], max_total_chars: int = 4200) -> str:
     """Formatea los fragmentos recuperados con su etiqueta exacta de citación.
 
     Aplica un presupuesto máximo de caracteres (`max_total_chars`) para evitar que

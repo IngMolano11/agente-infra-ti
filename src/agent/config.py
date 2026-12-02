@@ -46,7 +46,7 @@ class Settings(BaseSettings):
     generator_temperature: float = Field(default=0.1, alias="GENERATOR_TEMPERATURE")
     generator_seed: int = Field(default=42, alias="GENERATOR_SEED")
     generator_num_ctx: int = Field(default=4096, alias="GENERATOR_NUM_CTX")
-    generator_timeout_seconds: float = Field(default=120.0, alias="GENERATOR_TIMEOUT_SECONDS")
+    generator_timeout_seconds: float = Field(default=180.0, alias="GENERATOR_TIMEOUT_SECONDS")
 
     # Plan B opcional (endpoint serverless OpenAI-compatible)
     openai_compat_base_url: str = Field(default="", alias="OPENAI_COMPAT_BASE_URL")
