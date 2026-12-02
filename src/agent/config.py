@@ -45,7 +45,7 @@ class Settings(BaseSettings):
     ollama_base_model: str = Field(default="qwen2.5-3b-base", alias="OLLAMA_BASE_MODEL")
     generator_temperature: float = Field(default=0.1, alias="GENERATOR_TEMPERATURE")
     generator_seed: int = Field(default=42, alias="GENERATOR_SEED")
-    generator_num_ctx: int = Field(default=2048, alias="GENERATOR_NUM_CTX")
+    generator_num_ctx: int = Field(default=4096, alias="GENERATOR_NUM_CTX")
     generator_timeout_seconds: float = Field(default=120.0, alias="GENERATOR_TIMEOUT_SECONDS")
 
     # Plan B opcional (endpoint serverless OpenAI-compatible)

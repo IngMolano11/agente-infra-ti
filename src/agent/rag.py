@@ -725,14 +725,28 @@ class RagEngine:
         return relevant, raw_chunks
 
 
-def format_context(chunks: list[RagChunk]) -> str:
-    """Formatea los fragmentos recuperados con su etiqueta exacta de citación."""
+def format_context(chunks: list[RagChunk], max_total_chars: int = 8500) -> str:
+    """Formatea los fragmentos recuperados con su etiqueta exacta de citación.
+
+    Aplica un presupuesto máximo de caracteres (`max_total_chars`) para evitar que
+    múltiples fragmentos largos superen la ventana de contexto (`num_ctx`) del
+    modelo generador en CPU, conservando siempre las etiquetas exactas de citación.
+    """
     if not chunks:
         return "[SIN_EVIDENCIA_EN_CORPUS]\nNo se encontraron fragmentos relevantes sobre el umbral configurado."
     blocks = ["[FRAGMENTOS_CORPUS]"]
+    used = len(blocks[0])
+    per_chunk_cap = max(600, max_total_chars // max(len(chunks), 1))
     for idx, ch in enumerate(chunks, start=1):
-        blocks.append(
-            f"--- Fragmento {idx} | Cita exacta: {ch.citation_label} | Score: {ch.score:.3f} ---\n"
-            f"{ch.text}"
-        )
+        header = f"--- Fragmento {idx} | Cita exacta: {ch.citation_label} | Score: {ch.score:.3f} ---"
+        remaining = max_total_chars - used - len(header) - 4
+        if remaining < 120:
+            break
+        body = ch.text
+        cap = min(per_chunk_cap, remaining)
+        if len(body) > cap:
+            body = body[: max(cap - 1, 80)].rstrip() + "…"
+        block = f"{header}\n{body}"
+        blocks.append(block)
+        used += len(block) + 2
     return "\n\n".join(blocks)

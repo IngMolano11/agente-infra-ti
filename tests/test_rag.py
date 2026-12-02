@@ -131,3 +131,24 @@ def test_threshold_returns_no_evidence_block() -> None:
     assert relevant == []
     assert len(raw) == 1
     assert "[SIN_EVIDENCIA_EN_CORPUS]" in format_context(relevant)
+
+
+def test_format_context_enforces_char_budget_preserving_citations() -> None:
+    from agent.schemas import RagChunk
+
+    long_chunks = [
+        RagChunk(
+            chunk_id=f"c{i}",
+            doc_id="rfc-8446-tls13",
+            title="RFC 8446 TLS 1.3",
+            section=f"Sec {i}",
+            page=i,
+            text="A" * 2000,
+            score=0.8 - i * 0.01,
+        )
+        for i in range(1, 6)
+    ]
+    formatted = format_context(long_chunks, max_total_chars=3500)
+    assert len(formatted) <= 3600
+    assert "[RFC 8446 TLS 1.3, Sec 1, p. 1]" in formatted
+    assert "[RFC 8446 TLS 1.3, Sec 5, p. 5]" in formatted

@@ -15,5 +15,5 @@ PARAMETER stop "<|im_end|>"
 PARAMETER temperature 0.1
 PARAMETER top_p 0.9
 PARAMETER repeat_penalty 1.05
-PARAMETER num_ctx 2048
+PARAMETER num_ctx 4096
 PARAMETER seed 42
