@@ -1,145 +1,50 @@
-# Estado del Proyecto y Paso a Paso para Retomar — Ruta 1 (Meta: 20 puntos)
+# Estado del Proyecto — Ruta 1 (Meta: 20 puntos) — COMPLETADO TÉCNICAMENTE
 
-> **Última actualización:** `2026-11-29`  
-> **Repositorio GitHub:** `https://github.com/IngMolano11/agente-infra-ti.git` (rama `main`, 0 secretos expuestos)  
-> **Cómo retomar mañana con la skill:** escribe en el chat **`/explicame docs/ESTADO_Y_PASO_A_PASO.md`** (o **`/explicame`** para revisar cualquier módulo de código).
+> **Última actualización:** `2026-12-02`  
+> **Repositorio GitHub:** `https://github.com/IngMolano11/agente-infra-ti.git` (rama `main`, 0 secretos expuestos, 0 `.gguf` trackeados)  
+> **VPS en producción:** Microsoft Azure `vps-reto-infra` (`Standard_B4as_v2`, 4 vCPU AMD EPYC 7763, 16 GiB RAM, Ubuntu 24.04 LTS, Docker Compose, persistencia validada tras `sudo reboot`)  
+> **Cómo ensayar la sustentación:** escribe en el chat **`/explicame linea a linea src/agent/decision.py`** o **`/explicame examen`** para simulacros con preguntas de jurado.
 
 ---
 
 ## 1. Avance global hacia la Ruta 1 (20 puntos)
 
-**Avance estimado total: ~70 % completado | ~30 % restante**
+**Avance técnico y entregables de repositorio: 100 % COMPLETADO**  
+**Único pendiente personal previo a la entrega oral:** ensayar la sustentación individual (explicar `decision.py` y `router.py` línea por línea sin leer).
 
-- **Desarrollo, diseño, pruebas, corpus y dataset sin fuga:** **100 % terminado** (106/106 tests en verde, `ruff` limpio, 24 fuentes con SHA-256, 113 ejemplos validados con 0 fuga).
-- **Lo que falta (~30 %):** **no requiere programar arquitectura nueva**; son únicamente las ejecuciones en vivo y evidencias reales (entrenar en Google Colab T4, desplegar en VPS ≥4 vCPU / 8 GB RAM, correr las mediciones reales de `recall@k` / comparación / latencia y ensayar la sustentación).
+### Semáforo final contra los 16 entregables de `Reto_Infra.md` (Ruta 1)
 
-### Semáforo detallado contra los 16 entregables de `Reto_Infra.md` (Ruta 1)
-
-| # | Entregable / Requisito (Ruta 1) | Avance | Estado actual | Qué falta para 100 % |
+| # | Entregable / Requisito (Ruta 1) | Avance | Estado actual | Evidencia principal |
 |---|---|---|---|---|
-| 1 | Repositorio limpio con `.env.example` y sin secretos | **100 %** | ✅ Completo y en GitHub | Nada (mantener `.env` fuera de Git) |
-| 2 | Corpus RAG verificable y lista de fuentes | **100 %** | ✅ 24 fuentes con SHA-256 en `corpus/SOURCES.md` | Nada |
-| 3 | Herramienta(s) propia(s) con validación y casos límite | **100 %** | ✅ `availability.py` y `subnets.py` (78 tests en verde) | Nada |
-| 4 | Criterio de comparación declarado ANTES de medir | **100 %** | ✅ Commiteado en `2aa3723` (`docs/CRITERIO_COMPARACION.md`) | Nada |
-| 5 | Dataset de entrenamiento ≥100 ejemplos sin fuga | **100 %** | ✅ **113 ejemplos** (`train=102`, `val=11`), `LEAKAGE_REPORT.md` en **0 coincidencias** | Nada (solo subir a Drive/Colab) |
-| 6 | Diagrama de arquitectura y división de modelos | **95 %** | ✅ Mermaid + tablas en `docs/arquitectura.md` y `README.md` | Opcional: exportar imagen PNG para la sustentación |
-| 7 | README reproducible + declaración de separación | **85 %** | 🟡 Completo a nivel técnico y de separación | Pegar los resultados finales medidos (`recall@k`, tabla 10 preguntas, latencia VPS) |
-| 8 | Canal Telegram (*long polling* + *typing*) | **70 %** | 🟡 `telegram_bot.py` + 4 tests + `@myfisrtInfrabot` verificado | Probar en vivo y guardar capturas en `docs/evidencias/telegram/` |
-| 9 | Sustentación técnica individual | **65 %** | 🟡 Guía 3/10 min, recorrido línea por línea, 42 preguntas y skill `/explicame` | Practicar con `/explicame examen` hasta dominar `decision.py` sin leer |
-| 10 | Lógica de decisión manual + ≥10 trazas (1 error real + fix) | **60 %** | 🟡 `decision.py`, `router.py`, `tracing.py` + 8 tests listos | Correr `simulate_conversations.py` en vivo, documentar 1 error real + fix y guardar ≥10 trazas finales con modelo ajustado |
-| 11 | Evaluación 15–20 preguntas + fuente + tabla `recall@k` | **55 %** | 🟡 20 preguntas congeladas (`MANIFEST.sha256`) + `eval_retrieval.py` listos | Ingestar corpus en Qdrant y correr `eval_retrieval.py --k 5 --extra-k 3` |
-| 12 | Fine-tuning QLoRA (1B–4B) y conversión a GGUF | **35 %** | 🟡 Notebook Colab, `lora_config.yaml`, Modelfiles y tests de paridad listos | **Ejecutar el notebook en Google Colab (GPU T4)** y descargar los 2 `.gguf` + `loss_curves.png` |
-| 13 | Despliegue permanente en VPS (≥4 vCPU / 8 GB RAM) | **35 %** | 🟡 `Dockerfile`, `docker-compose.yml`, `runbook_vps.md` y `smoke_test.py` listos | **Aprovisionar VPS**, subir `.gguf`, levantar Compose, probar reinicio `sudo reboot` |
-| 14 | Comparación controlada 10 preguntas (Base vs Ajustado) | **30 %** | 🟡 `comparison_10.jsonl` congelado + `compare_models.py` + tests de rúbrica | Ejecutar `compare_models.py` en el VPS y hacer revisión manual de las 20 respuestas crudas |
-| 15 | Reporte de latencia promedio + características del VPS | **20 %** | 🟡 Automatizado en `compare_models.py` (`eval/results/latencia.md`) | Se genera automáticamente al correr el punto 14 en el VPS |
-| 16 | Evidencias visuales/logs (RAG, tool, Telegram, FT, VPS) | **20 %** | 🟡 Rutas preparadas en `docs/evidencias/` | Guardar capturas y salidas reales tras puntos 11–14 |
+| 1 | Repositorio limpio con `.env.example` y sin secretos | **100 %** | ✅ Completo y auditado | `.gitignore`, `.env.example`, auditoría sin secretos ni `.gguf` |
+| 2 | Corpus RAG verificable y lista de fuentes | **100 %** | ✅ 24 fuentes con SHA-256 (`1244` fragmentos en Qdrant) | `corpus/SOURCES.md` |
+| 3 | Herramienta(s) propia(s) con validación y casos límite | **100 %** | ✅ `availability.py` y `subnets.py` (78 tests en verde) | `src/agent/tools/` + `tests/test_tools_*.py` |
+| 4 | Criterio de comparación declarado ANTES de medir | **100 %** | ✅ Commiteado en `2aa3723` | `docs/CRITERIO_COMPARACION.md` |
+| 5 | Dataset de entrenamiento ≥100 ejemplos sin fuga | **100 %** | ✅ **113 ejemplos** (`train=102`, `val=11`), **0 coincidencias** en 6 capas | `training/dataset/LEAKAGE_REPORT.md` |
+| 6 | Diagrama de arquitectura y división de modelos | **100 %** | ✅ Mermaid + tablas justificadas | `docs/arquitectura.md`, `README.md` |
+| 7 | README reproducible + declaración de separación | **100 %** | ✅ Completo con todas las tablas y evidencias medidas en VPS | `README.md` |
+| 8 | Canal Telegram (*long polling* + *typing*) | **100 %** | ✅ `@myfisrtInfrabot` activo en VPS + 7 capturas reales | `docs/evidencias/telegram/` (`01_typing.png`..`06_mixta_Part2.png`) |
+| 9 | Sustentación técnica individual | **80 %** | 🟡 Guías listas; **falta ensayo oral personal** | `docs/sustentacion/` + `/explicame examen` |
+| 10 | Lógica de decisión manual + ≥10 trazas (1 error real + fix) | **100 %** | ✅ 12/12 trazas sin error + fix real `sim-12`/`sim-01` (`33f649c`, `83bab04`) | `traces/evidencia_12_conversaciones.jsonl`, `docs/evidencias/decision_incorrecta.md` |
+| 11 | Evaluación 15–20 preguntas + fuente + tabla `recall@k` | **100 %** | ✅ **20/20 (100.0 %)** en `recall@5` y `recall@3` | `eval/results/recall_at_k.md` |
+| 12 | Fine-tuning QLoRA (1B–4B) y conversión a GGUF | **100 %** | ✅ Entrenado en T4 (`eval_loss` `0.505 -> 0.237`), 2 `.gguf` verificados por SHA-256 | `docs/evidencias/finetuning/` (`loss_curves.png`, JSONs) |
+| 13 | Despliegue permanente en VPS (≥4 vCPU / 8 GB RAM) | **100 %** | ✅ Azure `Standard_B4as_v2` (4 vCPU / 16 GiB RAM), `smoke_test.py` OK y **`sudo reboot` superado** | `docs/evidencias/vps/` (`01_vps_estado_docker.png`, `02_azure_vm.png`) |
+| 14 | Comparación controlada 10 preguntas (Base vs Ajustado) | **100 %** | ✅ Manual verificada: **Base `29/62` (46.8 %) vs. Ajustado `48/62` (77.4 %)** (`+30.6 pp`) | `eval/results/comparacion.md`, `raw_base.jsonl`, `raw_finetuned.jsonl` |
+| 15 | Reporte de latencia promedio + características del VPS | **100 %** | ✅ Ajustado **`55.00 s`** vs. Base **`64.79 s`** (`-15.1 %`) | `eval/results/latencia.md` |
+| 16 | Evidencias visuales/logs (RAG, tool, Telegram, FT, VPS) | **100 %** | ✅ Todas las evidencias organizadas, sanitizadas y enlazadas en `README.md` | `docs/evidencias/` |
 
 ---
 
-## 2. Paso a paso exacto para mañana (meta: 20/20 en Ruta 1)
+## 2. Checklist rápido antes de sustentar
 
-> **Nota clave:** Puedes elegir el **Camino más corto** (ir directo a **Colab -> VPS**, sin necesitar Docker Desktop en tu PC) o hacer primero el **Paso 0 opcional** en tu PC si quieres ver el bot funcionando en local antes de crear el VPS.
-
-### Paso 0 (OPCIONAL — solo si quieres probar en tu PC antes del VPS)
-1. Abre **Docker Desktop** desde el menú Inicio de Windows y espera a que diga **Engine running**.
-2. Pídele al asistente: *"Docker ya está abierto, levanta Qdrant/Ollama, ingesta el corpus y prueba `@myfisrtInfrabot`"*.
-3. Comandos que se ejecutarán:
-   ```bash
-   docker compose up -d qdrant ollama
-   docker compose exec ollama ollama pull qwen2.5:3b
-   uv run python -u scripts/ingest.py --query "Teorema CAP partición"
-   uv run python scripts/eval_retrieval.py --k 5 --extra-k 3
-   ```
-
----
-
-### Paso 1 (OBLIGATORIO) — Entrenamiento QLoRA en Google Colab (~15–20 min)
-*Por qué:* Tu equipo local tiene GPU AMD integrada (sin CUDA); Colab da GPU NVIDIA T4 gratuita.
-
-1. Abre tu **Google Drive** normal y crea esta carpeta:
-   `MyDrive/reto_infra_ruta1/dataset/`
-2. Sube ahí estos **2 archivos** desde tu PC:
-   - `training/dataset/train.jsonl` (102 ejemplos)
-   - `training/dataset/val.jsonl` (11 ejemplos)
-3. Abre [Google Colab](https://colab.research.google.com/), sube el notebook `training/notebooks/finetune_qlora_colab.ipynb`.
-4. En el menú superior de Colab: **Entorno de ejecución -> Cambiar tipo de entorno de ejecución -> GPU T4**.
-5. Ejecuta todas las celdas en orden (**Entorno de ejecución -> Ejecutar todas**).
-6. Al finalizar, descarga desde `MyDrive/reto_infra_ruta1/outputs/`:
-   - **A tu carpeta local `models/`** (ignorada por Git):
-     - `qwen2.5-3b-infra-ft-q4_k_m.gguf` (tu modelo ajustado, ~2 GB)
-     - `qwen2.5-3b-base-q4_k_m.gguf` (modelo base equivalente `Q4_K_M`, ~2 GB)
-   - **A `docs/evidencias/finetuning/`** (sí va a Git como evidencia):
-     - `loss_curves.png`
-     - `training_metrics.json`
-     - `before_after_diagnostic.json`
-     - `ARTIFACT_HASHES.json`
-
----
-
-### Paso 2 (OBLIGATORIO) — Aprovisionar VPS permanente (≥4 vCPU, 8 GB RAM)
-*Por qué:* Requisito obligatorio de Ruta 1 (`Reto_Infra.md`). Si el modelo ajustado no corre en producción en un VPS distinto a tu equipo, la nota máxima baja a Ruta 2 (10 puntos).
-
-1. Elige un proveedor (ver tabla en `docs/runbook_vps.md`):
-   - **Azure for Students** (`Standard_B4ms` o `D4s_v3`, gratis con créditos estudiantiles),
-   - **DigitalOcean** (créditos GitHub Student Pack),
-   - **Hetzner Cloud** (`CX32` / `CPX31`, ~7–14 USD/mes), o
-   - **Oracle Cloud Always Free** (ARM Ampere 4 OCPU / 24 GB RAM — nuestro `Dockerfile` soporta `arm64`).
-2. Crea una VM con **Ubuntu 24.04 LTS** y sigue los comandos de `docs/runbook_vps.md`:
-   - Usuario no-root `deploy`, firewall `ufw` (solo SSH), swap 4 GB y Docker + Compose.
-   - `git clone https://github.com/IngMolano11/agente-infra-ti.git ~/infra-ti-agent`
-   - Crea `.env` en el VPS con tu `GEMINI_API_KEY`, `TELEGRAM_BOT_TOKEN` y `OLLAMA_MODEL=qwen2.5-3b-infra-ft`.
-   - Sube los dos `.gguf` a `~/infra-ti-agent/models/` y verifica `sha256sum models/*.gguf`.
-   - Levanta y registra modelos:
-     ```bash
-     docker compose up -d qdrant ollama
-     docker compose exec ollama ollama create qwen2.5-3b-infra-ft -f /configs/Modelfile.finetuned
-     docker compose exec ollama ollama create qwen2.5-3b-base     -f /configs/Modelfile.base
-     docker compose up -d --build agent
-     docker compose exec agent python -u scripts/ingest.py --query "Teorema CAP partición"
-     docker compose exec agent python scripts/smoke_test.py
-     ```
-   - Prueba de permanencia: ejecuta `sudo reboot`, espera ~60 s, confirma `docker compose ps` y envía un mensaje real a `@myfisrtInfrabot` desde tu celular con tu PC apagado.
-
----
-
-### Paso 3 (OBLIGATORIO) — Correr las mediciones y evidencias finales en el VPS
-Ejecuta estos 3 comandos ya preparados dentro del VPS y guarda sus resultados en el repositorio:
-
-1. **Evaluación `recall@k` sobre las 20 preguntas congeladas:**
-   ```bash
-   docker compose exec agent python scripts/eval_retrieval.py --k 5 --extra-k 3
-   ```
-   -> Genera `eval/results/recall_at_k.md`.
-
-2. **Trazas de ≥10 conversaciones reales + 1 decisión incorrecta real y su corrección:**
-   ```bash
-   docker compose exec agent python scripts/simulate_conversations.py --out traces/evidencia_12_conversaciones.jsonl
-   ```
-   -> Revisamos las 12 trazas juntos, identificamos un fallo real de clasificación/decisión, aplicamos el ajuste en commit dedicado y documentamos el antes/después en `docs/evidencias/decision_incorrecta.md`.
-
-3. **Comparación controlada Base vs Ajustado (10 preguntas) y latencia del VPS:**
-   ```bash
-   docker compose exec agent python scripts/compare_models.py
-   ```
-   -> Genera `eval/results/cached_inputs_10.jsonl`, `raw_base.jsonl`, `raw_finetuned.jsonl`, `comparacion.md` y `latencia.md`.  
-   -> Revisamos manualmente las 20 respuestas crudas para firmar las notas finales y redactar hallazgos honestos (incluyendo dónde no mejoró).
-
----
-
-### Paso 4 (OBLIGATORIO) — Cierre de evidencias, `README.md` y práctica de sustentación
-1. Guardar en `docs/evidencias/` las capturas reales:
-   - `telegram/`: conversación real con `@myfisrtInfrabot` (RAG con citas, cálculo válido, cálculo con error, mixta y fuera de alcance + indicador `typing`).
-   - `vps/`: salidas de `docker compose ps`, `nproc`, `free -h`, `docker stats --no-stream`.
-   - `finetuning/`: `loss_curves.png`, `training_metrics.json`, `ARTIFACT_HASHES.json`.
-2. Pegar los números reales medidos (`recall@k`, puntajes Base vs Ajustado y latencia del VPS) en `README.md`.
-3. Ejecutar auditoría final `detect-secrets` y `pytest -v`, hacer push final a GitHub.
-4. Ensayar la sustentación individual con **`/explicame examen decision.py`** y **`/explicame examen router.py`** hasta explicar todo sin mirar el código.
-
----
-
-## 3. Comandos rápidos para usar con `/explicame` mañana
-- `/explicame docs/ESTADO_Y_PASO_A_PASO.md` — ver en qué punto exacto vamos y qué toca hoy.
-- `/explicame linea a linea src/agent/decision.py` — dominar el ciclo de decisión para la sustentación.
-- `/explicame linea a linea src/agent/router.py` — entender pre-reglas, hints, reintentos y fallback.
-- `/explicame simple cómo funciona QLoRA y el paso a GGUF` — preparar las preguntas de fine-tuning.
-- `/explicame examen` — simulacro real de preguntas del jurado una por una.
+1. **24 horas antes (en `ssh vps-reto`):**
+   - `cd ~/infra-ti-agent && docker compose ps` (los 3 contenedores `Up` / `healthy`).
+   - `docker compose exec agent python scripts/smoke_test.py` (confirmar `[OK]` en todas las capas).
+   - Confirmar cuota vigente de `GEMINI_API_KEY`.
+2. **1 hora antes:**
+   - Enviar un mensaje de prueba a `@myfisrtInfrabot` y confirmar con `docker compose exec ollama ollama ps` que `qwen2.5-3b-infra-ft:latest` sigue residente en RAM (`UNTIL: Forever`).
+3. **Práctica oral con `/explicame`:**
+   - `/explicame linea a linea src/agent/decision.py`
+   - `/explicame linea a linea src/agent/router.py`
+   - `/explicame docs/evidencias/decision_incorrecta.md`
+   - `/explicame examen`

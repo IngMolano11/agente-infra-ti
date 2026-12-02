@@ -25,6 +25,7 @@ models/*.pt
 qdrant_data/
 ollama_data/
 traces/*.jsonl
+!traces/evidencia_12_conversaciones.jsonl
 *.log
 
 # Archivos de planificación local y carpeta cruda original (los curados van en corpus/raw/curso/)
